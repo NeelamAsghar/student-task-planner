@@ -72,7 +72,8 @@ Installation & Setup
 
 1. Clone the repository
 
-git clone <your-github-repository-url>
+git clone
+https://github.com/NeelamAsghar/student-task-planner
 cd Student-Task-Planner
 
 2. Create a virtual environment
