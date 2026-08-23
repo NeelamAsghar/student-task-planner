@@ -1,18 +1,5 @@
-from .schemas import (
-    TaskCreate,
-    TaskResponse,
-    UserCreate,
-    UserResponse,
-    Token,
-)
-
-from .auth import (
-    hash_password,
-    verify_password,
-    create_access_token,
-)
-
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, Query
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from .database import engine, Base, get_db
@@ -22,15 +9,31 @@ from .schemas import (
     TaskResponse,
     UserCreate,
     UserResponse,
+    Token,
 )
-
-from fastapi import Query
+from .auth import (
+    hash_password,
+    verify_password,
+    create_access_token,
+)
 
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Student Task & Study Planner")
 
+
+# -------------------------
+# Status Schema
+# -------------------------
+
+class StatusUpdate(BaseModel):
+    status: str
+
+
+# -------------------------
+# Home
+# -------------------------
 
 @app.get("/")
 def home():
@@ -42,8 +45,10 @@ def home():
 # -------------------------
 
 @app.post("/register", response_model=UserResponse)
-def register(user: UserCreate, db: Session = Depends(get_db)):
-
+def register(
+    user: UserCreate,
+    db: Session = Depends(get_db)
+):
     existing_user = (
         db.query(User)
         .filter(User.username == user.username)
@@ -69,9 +74,16 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
 
     return new_user
 
-@app.post("/login", response_model=Token)
-def login(user: UserCreate, db: Session = Depends(get_db)):
 
+# -------------------------
+# User Login
+# -------------------------
+
+@app.post("/login", response_model=Token)
+def login(
+    user: UserCreate,
+    db: Session = Depends(get_db)
+):
     existing_user = (
         db.query(User)
         .filter(User.username == user.username)
@@ -102,8 +114,9 @@ def login(user: UserCreate, db: Session = Depends(get_db)):
         "token_type": "bearer"
     }
 
+
 # -------------------------
-# Task CRUD
+# Create Task
 # -------------------------
 
 @app.post("/tasks", response_model=TaskResponse)
@@ -123,6 +136,11 @@ def create_task(
 
     return new_task
 
+
+# -------------------------
+# Get Tasks
+# Pagination + Search + Filter
+# -------------------------
 
 @app.get("/tasks", response_model=list[TaskResponse])
 def get_tasks(
@@ -157,6 +175,10 @@ def get_tasks(
     )
 
 
+# -------------------------
+# Get Single Task
+# -------------------------
+
 @app.get("/tasks/{task_id}", response_model=TaskResponse)
 def get_task(
     task_id: int,
@@ -176,6 +198,10 @@ def get_task(
 
     return task
 
+
+# -------------------------
+# Update Task
+# -------------------------
 
 @app.put("/tasks/{task_id}", response_model=TaskResponse)
 def update_task(
@@ -204,6 +230,46 @@ def update_task(
 
     return task
 
+
+# -------------------------
+# Update Task Status
+# -------------------------
+
+@app.patch("/tasks/{task_id}/status", response_model=TaskResponse)
+def update_task_status(
+    task_id: int,
+    status_data: StatusUpdate,
+    db: Session = Depends(get_db)
+):
+    task = (
+        db.query(Task)
+        .filter(Task.id == task_id)
+        .first()
+    )
+
+    if task is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Task not found"
+        )
+
+    if status_data.status not in ["pending", "completed"]:
+        raise HTTPException(
+            status_code=400,
+            detail="Status must be pending or completed"
+        )
+
+    task.status = status_data.status
+
+    db.commit()
+    db.refresh(task)
+
+    return task
+
+
+# -------------------------
+# Delete Task
+# -------------------------
 
 @app.delete("/tasks/{task_id}")
 def delete_task(
