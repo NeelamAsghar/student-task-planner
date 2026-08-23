@@ -2,24 +2,27 @@
 
 A backend REST API built with **FastAPI** and **SQLite** to help students manage their academic tasks efficiently.
 
-The Student Task & Study Planner provides user registration and login, task management, task status updates, searching, filtering, and pagination through a clean RESTful API.
+The Student Task & Study Planner provides user registration and login, task management, task status updates, searching, filtering, pagination, and deadline-based ordering through a RESTful API.
 
 ## Features
 
 - User registration
-- User login with password hashing
-- JWT-based authentication
-- Create academic tasks
+- User login
+- Password hashing using PBKDF2-SHA256
+- JWT access token generation
+- Create tasks
 - View all tasks
-- View a single task by ID
-- Update existing tasks
+- View a single task
+- Update tasks
 - Delete tasks
 - Update task status
 - Filter tasks by status
 - Search tasks by title
-- Pagination support
+- Pagination using `skip` and `limit`
 - Deadline-based task ordering
 - SQLite database
+- SQLAlchemy ORM
+- Pydantic validation
 - Interactive Swagger API documentation
 
 ## Tech Stack
@@ -29,9 +32,8 @@ The Student Task & Study Planner provides user registration and login, task mana
 - **SQLAlchemy**
 - **SQLite**
 - **Pydantic**
-- **JWT**
+- **Python-JOSE**
 - **Passlib**
-- **bcrypt**
 - **Uvicorn**
 
 ## Project Structure
@@ -49,10 +51,7 @@ Student-Task-Planner/
 │
 ├── tasks.db
 ├── requirements.txt
-├── README.md
-└── venv/
-
-The venv directory is used for the local Python virtual environment and should not be committed to GitHub.
+└── README.md
 API Endpoints
 Home
 GET /
@@ -63,7 +62,7 @@ POST /register
 Creates a new user account.
 Login
 POST /login
-Authenticates a user and returns an access token.
+Authenticates a user and returns a JWT access token.
 Task Management
 Create Task
 POST /tasks
@@ -75,31 +74,34 @@ Supports:
 Status filtering
 Title search
 Pagination
-Example:
-GET /tasks?status=pending
-GET /tasks?search=python
-GET /tasks?skip=0&limit=10
+Deadline-based ordering
+Examples:
+/tasks?status=pending
+/tasks?status=completed
+/tasks?search=python
+/tasks?skip=0&limit=10
+Multiple parameters can also be combined:
+/tasks?status=pending&search=python&skip=0&limit=10
 Get Single Task
 GET /tasks/{task_id}
 Returns a specific task by its ID.
 Update Task
 PUT /tasks/{task_id}
-Updates the title, description, or deadline of an existing task.
-Delete Task
-DELETE /tasks/{task_id}
-Deletes a task by its ID.
+Updates an existing task.
 Update Task Status
 PATCH /tasks/{task_id}/status
 Updates the status of a task.
 Supported statuses:
 pending
 completed
-Example request:
+Example:
 {
   "status": "completed"
 }
+Delete Task
+DELETE /tasks/{task_id}
+Deletes a task by its ID.
 Task Fields
-A task contains the following information:
 Field
 Description
 id
@@ -116,14 +118,19 @@ Database
 The project uses SQLite with SQLAlchemy ORM.
 The database file is:
 tasks.db
-SQLAlchemy is responsible for database interaction and table management.
+Database tables are created automatically when the application starts.
 Authentication
-The API supports user authentication through:
+The API supports:
 User registration
-Password hashing
+Secure password hashing
 User login
 JWT access token generation
 Passwords are stored as hashed values rather than plain text.
+After successful login, the API returns:
+{
+  "access_token": "your_token",
+  "token_type": "bearer"
+}
 Installation
 1. Clone the repository
 git clone https://github.com/NeelamAsghar/student-task-planner.git
@@ -136,44 +143,44 @@ Windows PowerShell:
 .\venv\Scripts\Activate.ps1
 5. Install dependencies
 python -m pip install -r requirements.txt
-Run the Application
-Start the FastAPI development server with:
+Running the Application
+Start the FastAPI development server:
 uvicorn app.main:app --reload
 The API will run at:
 http://127.0.0.1:8000
 API Documentation
-FastAPI automatically provides interactive API documentation.
+FastAPI provides interactive API documentation automatically.
 Swagger UI
 http://127.0.0.1:8000/docs
 ReDoc
 http://127.0.0.1:8000/redoc
 Swagger UI can be used to test all available API endpoints directly from the browser.
 Example Workflow
-A typical workflow is:
 Register User
-     ↓
+      ↓
 Login
-     ↓
-Receive Access Token
-     ↓
+      ↓
+Receive JWT Token
+      ↓
 Create Task
-     ↓
+      ↓
 View Tasks
-     ↓
-Search / Filter Tasks
-     ↓
+      ↓
+Search / Filter / Paginate
+      ↓
 Update Task
-     ↓
+      ↓
 Update Task Status
-     ↓
+      ↓
 Delete Task
 Example Task
+Request
 {
   "title": "Python Assignment",
   "description": "Practice Python loops",
   "deadline": "2026-08-25"
 }
-Example response:
+Response
 {
   "id": 1,
   "title": "Python Assignment",
@@ -182,10 +189,8 @@ Example response:
   "status": "pending"
 }
 Error Handling
-The API provides appropriate HTTP status codes for common situations.
-Examples:
+The API provides appropriate HTTP status codes for common situations:
 200 — Successful request
-201 — Resource created
 400 — Bad request
 401 — Unauthorized
 404 — Resource not found
@@ -193,26 +198,25 @@ Examples:
 Testing
 The API can be tested using:
 Swagger UI
-Browser
 Postman
+Browser
 Any REST API client
-Swagger UI is available at:
+Swagger UI:
 http://127.0.0.1:8000/docs
 Future Improvements
 Possible future enhancements include:
 User-specific task ownership
 Refresh tokens
-Subject/category management
+Subject and category management
 Study schedules
 Task reminders
 Email notifications
 Frontend dashboard
 Task priority levels
 Advanced analytics
-Deployment with Docker
-Cloud database integration
+Cloud deployment
 Project Goal
-The goal of this project is to provide students with a simple backend system for organizing academic tasks while demonstrating practical backend development concepts such as:
+The goal of this project is to provide students with a simple backend system for organizing academic tasks while demonstrating practical backend development concepts, including:
 REST API development
 FastAPI
 Database integration
@@ -221,8 +225,14 @@ Authentication
 Password hashing
 JWT
 Input validation
+CRUD operations
 Search and filtering
 Pagination
-CRUD operations
 Author
 Neelam Asghar
+GitHub:
+https://github.com/NeelamAsghar⁠�
+Repository:
+https://github.com/NeelamAsghar/student-task-planner⁠�
+License
+This project was developed for educational and capstone project purposes.
