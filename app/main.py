@@ -12,6 +12,7 @@ from .schemas import (
     Token,
 )
 from .auth import (
+    get_current_user,
     hash_password,
     verify_password,
     create_access_token,
@@ -116,13 +117,14 @@ def login(
 
 
 # -------------------------
-# Create Task
+# Create Task - Protected
 # -------------------------
 
 @app.post("/tasks", response_model=TaskResponse)
 def create_task(
     task: TaskCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     new_task = Task(
         title=task.title,
@@ -138,7 +140,7 @@ def create_task(
 
 
 # -------------------------
-# Get Tasks
+# Get Tasks - Protected
 # Pagination + Search + Filter
 # -------------------------
 
@@ -148,7 +150,8 @@ def get_tasks(
     search: str | None = None,
     skip: int = Query(0, ge=0),
     limit: int = Query(10, ge=1, le=100),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     query = db.query(Task)
 
@@ -176,13 +179,14 @@ def get_tasks(
 
 
 # -------------------------
-# Get Single Task
+# Get Single Task - Protected
 # -------------------------
 
 @app.get("/tasks/{task_id}", response_model=TaskResponse)
 def get_task(
     task_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     task = (
         db.query(Task)
@@ -200,14 +204,15 @@ def get_task(
 
 
 # -------------------------
-# Update Task
+# Update Task - Protected
 # -------------------------
 
 @app.put("/tasks/{task_id}", response_model=TaskResponse)
 def update_task(
     task_id: int,
     task_data: TaskCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     task = (
         db.query(Task)
@@ -232,14 +237,15 @@ def update_task(
 
 
 # -------------------------
-# Update Task Status
+# Update Task Status - Protected
 # -------------------------
 
 @app.patch("/tasks/{task_id}/status", response_model=TaskResponse)
 def update_task_status(
     task_id: int,
     status_data: StatusUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     task = (
         db.query(Task)
@@ -268,13 +274,14 @@ def update_task_status(
 
 
 # -------------------------
-# Delete Task
+# Delete Task - Protected
 # -------------------------
 
 @app.delete("/tasks/{task_id}")
 def delete_task(
     task_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
 ):
     task = (
         db.query(Task)
