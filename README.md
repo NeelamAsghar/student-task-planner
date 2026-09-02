@@ -1,269 +1,403 @@
-# Student Task & Study Planner
+# Student Task & Study Planner API
 
-A backend REST API built with **FastAPI** and **SQLite** for managing academic tasks and study activities efficiently.
+A backend REST API for managing student tasks and study activities.
 
-The project provides task CRUD operations, user registration and login, password hashing, JWT token generation, task status management, search, filtering, pagination, and interactive API documentation.
+This project is built with **FastAPI**, **SQLite**, **SQLAlchemy**, **JWT Authentication**, **Background Tasks**, and **In-Memory Caching**.
+
+The API allows users to register and log in securely, create and manage tasks, search and filter tasks, update task status, and run background report-generation jobs.
 
 ---
 
 ## 🚀 Features
 
-### Authentication
-- User registration
-- User login
-- Secure password hashing using PBKDF2-SHA256
-- JWT access token generation
-
-### Task Management
+### 1. REST API Endpoints
 - Create tasks
 - View all tasks
 - View a single task
 - Update tasks
-- Delete tasks
 - Update task status
-- Support for `pending` and `completed` statuses
-
-### Task Organization
-- Filter tasks by status
+- Delete tasks
 - Search tasks by title
-- Pagination using `skip` and `limit`
-- Sort tasks by deadline
+- Filter tasks by status
+- Pagination support
 
-### Backend
-- RESTful API architecture
+### 2. Database
 - SQLite database
 - SQLAlchemy ORM
-- Pydantic data validation
-- HTTP exception handling
-- Automatic database table creation
-- Interactive Swagger documentation
+- Persistent storage for users and tasks
+
+### 3. Authentication & Protected Routes
+- User registration
+- User login
+- Password hashing
+- JWT access tokens
+- Protected task endpoints
+- Bearer token authentication
+
+### 4. Background Jobs
+- FastAPI `BackgroundTasks`
+- Background report-generation simulation
+- Long-running work is executed after the API response is returned
+
+### 5. In-Memory Caching
+- Task results are cached in memory
+- Cache uses a unique key based on:
+  - User ID
+  - Status filter
+  - Search query
+  - Pagination
+- Cache expires after 60 seconds
+- Cache is cleared when task data changes
 
 ---
 
-## 🛠️ Tech Stack
+## 🛠️ Technologies Used
 
-| Technology | Purpose |
-|---|---|
-| Python | Programming language |
-| FastAPI | REST API framework |
-| SQLAlchemy | ORM and database interaction |
-| SQLite | Database |
-| Pydantic | Data validation |
-| Python-JOSE | JWT token handling |
-| Passlib | Password hashing |
-| Uvicorn | ASGI server |
+- **Python**
+- **FastAPI**
+- **SQLite**
+- **SQLAlchemy**
+- **Pydantic**
+- **Passlib**
+- **python-jose**
+- **Uvicorn**
+- **JWT**
 
 ---
 
 ## 📁 Project Structure
 
 ```text
-Student-Task-Planner/
+student-task-planner/
 │
 ├── app/
 │   ├── __init__.py
-│   ├── main.py
+│   ├── auth.py
 │   ├── database.py
+│   ├── main.py
 │   ├── models.py
-│   ├── schemas.py
-│   └── auth.py
+│   └── schemas.py
 │
 ├── tasks.db
 ├── requirements.txt
-└── README.md
+├── README.md
+└── .gitignore
 
-API Endpoints
-Health Check
-Method
-Endpoint
-Description
-GET
-/
-Checks whether the API is running
-Authentication
-Method
-Endpoint
-Description
-POST
-/register
-Register a new user
-POST
-/login
-Authenticate a user and generate a JWT token
-Task Management
-Method
-Endpoint
-Description
-POST
-/tasks
-Create a new task
-GET
-/tasks
-Get a list of tasks
-GET
-/tasks/{task_id}
-Get a specific task
-PUT
-/tasks/{task_id}
-Update an existing task
-PATCH
-/tasks/{task_id}/status
-Update task status
-DELETE
-/tasks/{task_id}
-Delete a task
-🔎 Search, Filtering & Pagination
-The GET /tasks endpoint supports searching, filtering, and pagination.
-Filter by Status
-/tasks?status=pending
-/tasks?status=completed
-Search by Title
-/tasks?search=python
+⚙️ Installation
+1. Clone the repository
+git clone https://github.com/NeelamAsghar/student-task-planner.git
+2. Open the project
+cd student-task-planner
+3. Create a virtual environment
+python -m venv venv
+4. Activate the virtual environment
+Windows PowerShell
+venv\Scripts\Activate.ps1
+Windows CMD
+venv\Scripts\activate
+5. Install dependencies
+pip install -r requirements.txt
+▶️ Run the Application
+
+Start the FastAPI development server:
+
+uvicorn app.main:app --reload
+
+The API will be available at:
+
+http://127.0.0.1:8000
+📚 API Documentation
+
+FastAPI automatically provides interactive Swagger documentation.
+
+Open:
+
+http://127.0.0.1:8000/docs
+
+You can use Swagger UI to:
+
+Register a user
+Log in
+Generate a JWT token
+Authorize using Bearer authentication
+Create tasks
+View tasks
+Search and filter tasks
+Update tasks
+Change task status
+Delete tasks
+Test background report generation
+🔐 Authentication
+Register
+
+Endpoint:
+
+POST /register
+
+Example request:
+
+{
+  "username": "student",
+  "password": "123456"
+}
+Login
+
+Endpoint:
+
+POST /login
+
+Example request:
+
+{
+  "username": "student",
+  "password": "123456"
+}
+
+Successful login returns an access token:
+
+{
+  "access_token": "your-jwt-token",
+  "token_type": "bearer"
+}
+
+Use this token with the Authorize button in Swagger UI.
+
+📝 Task Endpoints
+Create Task
+POST /tasks
+
+Creates a new task.
+
+Authentication required.
+
+Get Tasks
+GET /tasks
+
+Authentication required.
+
+Supports:
+
+Status filtering
+Search
 Pagination
-/tasks?skip=0&limit=10
-Combine Parameters
-/tasks?status=pending&search=python&skip=0&limit=10
-Tasks are ordered by deadline.
-📌 Task Status
-A task can have one of the following statuses:
+Caching
+
+Example:
+
+GET /tasks?status=pending
+
+Search example:
+
+GET /tasks?search=assignment
+
+Pagination example:
+
+GET /tasks?skip=0&limit=10
+Get Single Task
+GET /tasks/{task_id}
+
+Authentication required.
+
+Example:
+
+GET /tasks/1
+Update Task
+PUT /tasks/{task_id}
+
+Authentication required.
+
+Updates the task title, description, and deadline.
+
+Update Task Status
+PATCH /tasks/{task_id}/status
+
+Authentication required.
+
+Supported statuses:
+
 pending
 completed
-Update Status
-Endpoint:
-PATCH /tasks/{task_id}/status
-Request body:
+
+Example:
+
 {
   "status": "completed"
 }
-🗄️ Database
-The application uses SQLite with SQLAlchemy ORM.
-Database file:
-tasks.db
-Database tables are automatically created when the application starts.
-🔐 Authentication
-The application provides user registration and login functionality.
-During registration:
-The username is checked for uniqueness.
-The password is securely hashed.
-The user is stored in the database.
-During login:
-The username is verified.
-The password is checked against the stored hash.
-A JWT access token is generated.
-Example login response:
-{
-  "access_token": "your_access_token",
-  "token_type": "bearer"
-}
-Note: JWT token generation is implemented for login. API endpoints should only be described as protected/authenticated endpoints if token verification is also implemented for those endpoints.
-📦 Installation
-1. Clone the Repository
-git clone https://github.com/NeelamAsghar/student-task-planner.git
-2. Navigate to the Project
-cd student-task-planner
-3. Create a Virtual Environment
-python -m venv venv
-4. Activate the Virtual Environment
-For Windows PowerShell:
-.\venv\Scripts\Activate.ps1
-5. Install Dependencies
-python -m pip install -r requirements.txt
-▶️ Running the Application
-Start the FastAPI development server:
-uvicorn app.main:app --reload
-The API will be available at:
-http://127.0.0.1:8000
-📚 API Documentation
-FastAPI automatically generates interactive API documentation.
-Swagger UI
-http://127.0.0.1:8000/docs
-ReDoc
-http://127.0.0.1:8000/redoc
-Swagger UI allows you to interactively test the available API endpoints.
-🧪 Testing
-The API can be tested using:
-Swagger UI
-Postman
-Browser
-Any REST API client
-A recommended testing flow is:
-Register
-   ↓
-Login
-   ↓
-Create Task
-   ↓
-Get Tasks
-   ↓
-Search / Filter / Paginate
-   ↓
-Update Task
-   ↓
-Update Task Status
-   ↓
 Delete Task
-📝 Example Task
-Create Task
+DELETE /tasks/{task_id}
+
+Authentication required.
+
+Deletes a task from the database.
+
+⚡ Background Jobs
+
+The project uses FastAPI's BackgroundTasks feature.
+
+Endpoint:
+
+POST /tasks/report
+
+Authentication required.
+
+The endpoint starts a background report-generation task and immediately returns:
+
 {
-  "title": "Python Assignment",
-  "description": "Practice Python loops",
-  "deadline": "2026-08-25"
+  "message": "Report generation started in background"
 }
-Example Response
-{
-  "id": 1,
-  "title": "Python Assignment",
-  "description": "Practice Python loops",
-  "deadline": "2026-08-25",
-  "status": "pending"
-}
-⚠️ Error Handling
-The API handles common errors using appropriate HTTP status codes.
-Status Code
-Meaning
-200
-Successful request
-400
-Bad request
-401
-Unauthorized
-404
-Resource not found
-422
-Validation error
+
+The background task simulates processing and prints:
+
+Background job started...
+
+After processing:
+
+Background task completed!
+🚀 Caching
+
+The project implements an in-memory cache for the GET /tasks endpoint.
+
+Cache TTL
+
+The cache remains valid for:
+
+60 seconds
+Cache Key
+
+Each cached result uses a unique key based on:
+
+user_id
+status
+search
+skip
+limit
+
+This allows different queries to have separate cache entries.
+
+Cache Behavior
+
+On the first request, tasks are fetched from the database:
+
+Tasks fetched from database and stored in cache
+
+When the same request is made again while the cache is valid:
+
+Returning tasks from cache
+
+The cache is automatically cleared whenever task data is created, updated, or deleted.
+
+🗄️ Database
+
+The project uses SQLite with SQLAlchemy ORM.
+
+The database stores:
+
+Users
+Tasks
+
+The database file is:
+
+tasks.db
+📊 Task Status
+
+Tasks support two statuses:
+
+pending
+completed
+
+Tasks can be filtered using the status parameter.
+
+Example:
+
+GET /tasks?status=completed
+🔎 Search
+
+Tasks can be searched by title.
+
+Example:
+
+GET /tasks?search=python
+
+The search uses a case-insensitive title match.
+
+📄 Pagination
+
+The task list supports pagination using:
+
+skip
+limit
+
+Example:
+
+GET /tasks?skip=0&limit=10
+
+The maximum allowed limit is 100 tasks per request.
+
+🔒 Protected Routes
+
+The following task-related endpoints require JWT authentication:
+
+POST   /tasks
+GET    /tasks
+GET    /tasks/{task_id}
+PUT    /tasks/{task_id}
+PATCH  /tasks/{task_id}/status
+DELETE /tasks/{task_id}
+POST   /tasks/report
+
+Public endpoints:
+
+GET  /
+POST /register
+POST /login
+📦 Requirements
+
+Project dependencies are listed in:
+
+requirements.txt
+
+Install them with:
+
+pip install -r requirements.txt
+🧪 Testing
+
+The API can be tested using:
+
+FastAPI Swagger UI
+Browser
+Postman
+Other API testing tools
+
+Swagger UI:
+
+http://127.0.0.1:8000/docs
+✅ Capstone Requirements Completed
+Requirement	Status
+API Endpoints	✅ Complete
+Database	✅ Complete
+Authentication & Protected Routes	✅ Complete
+Background Jobs	✅ Complete
+Caching	✅ Complete
+PDF / Email Reporting	🔄 Future Improvement
+LLM Integration	🔄 Future Improvement
 🔮 Future Improvements
+
 Possible future enhancements include:
-User-specific task ownership
-Protected task endpoints using JWT authentication
-Refresh tokens
-Subject and category management
-Study schedules
-Task priority levels
+
+PDF report generation
+Email reporting
+Redis-based caching
+LLM integration
+Advanced study planning
 Task reminders
-Email notifications
-Frontend dashboard
-Advanced analytics
-Cloud deployment
-🎯 Project Objective
-The objective of this project is to develop a practical backend system that helps students organize and manage their academic tasks.
-The project demonstrates practical backend development concepts including:
-REST API development
-FastAPI
-CRUD operations
-Database integration
-SQLAlchemy ORM
-Authentication
-Password hashing
-JWT
-Pydantic validation
-Search
-Filtering
-Pagination
-Error handling
-API documentation
+User-specific task ownership
+Frontend application
 👩‍💻 Author
+
 Neelam Asghar
-GitHub:
-https://github.com/NeelamAsghar⁠�
-Repository:
-https://github.com/NeelamAsghar/student-task-planner⁠�
+
+Student Task & Study Planner — Backend Capstone Project
+
+📌 Project Status
+
+The backend currently implements the core capstone requirements including REST APIs, database integration, JWT authentication, protected routes, background jobs, and in-memory caching.
